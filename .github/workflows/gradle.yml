@@ -1,29 +1,74 @@
-# This workflow will build a Java project with Gradle
-# For more information see: https://help.github.com/actions/language-and-framework-guides/building-and-testing-java-with-gradle
-
-name: Check code
+name: Build and publish development builds
 
 on:
   push:
-    paths-ignore:
-    - '**/README.md'
+    branches: ['**']
+    paths-ignore: ['**/README.md']
   pull_request:
+    paths-ignore: ['**/README.md']
   schedule:
     - cron: '0 12 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
+  select-runner:
+    if: github.event_name != 'pull_request' && github.repository == 'Thorfusion/RecurrentComplex'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/select-runner.yml
+
   build:
-
-    runs-on: ubuntu-latest
-
+    needs: select-runner
+    if: ${{ !cancelled() }}
+    runs-on: ${{ needs.select-runner.outputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    env:
+      BUILD_VER: ${{ github.event_name == 'pull_request' && format('pr-{0}-{1}', github.event.pull_request.number, github.run_number) || github.run_number }}
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up JDK 8
-      uses: actions/setup-java@v2
-      with:
-        java-version: '8'
-        distribution: 'adopt'
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build with Gradle
-      run: ./gradlew build
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the Minecraft and Gradle JDKs
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and verify the Forge JAR
+        run: ./gradlew --no-daemon --stacktrace clean fullBuild
+
+      - name: Publish a development build to Reposilite
+        id: dev
+        if: github.event_name != 'pull_request' && github.repository == 'Thorfusion/RecurrentComplex'
+        shell: bash
+        env:
+          MAVEN_PUBLISH: 'true'
+          MAVEN_URL: ${{ secrets.MAVEN_URL }}
+          MAVEN_REPO: ${{ secrets.MAVEN_DEVREPO }}
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_TOKEN }}
+        run: |
+          if [[ -z "$MAVEN_REPO" ]]; then
+            echo 'No development repository configured. Keeping the build in Actions for one day.'
+            exit 0
+          fi
+          ./gradlew --no-daemon --no-configuration-cache --stacktrace publish
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Retain unpublished builds for one day
+        if: steps.dev.outputs.published != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: RecurrentComplex-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

@@ -1,28 +1,120 @@
-# This workflow will build a Java project with Gradle
-# For more information see: https://help.github.com/actions/language-and-framework-guides/building-and-testing-java-with-gradle
+name: Publish release
 
-name: Publish package to the Maven Central Repository
 on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
 jobs:
+  select-runner:
+    if: github.repository == 'Thorfusion/RecurrentComplex'
+    permissions:
+      actions: write
+    uses: ./.github/workflows/select-runner.yml
+
   build:
-
-    runs-on: ubuntu-latest
-
+    needs: select-runner
+    if: ${{ !cancelled() && github.repository == 'Thorfusion/RecurrentComplex' }}
+    runs-on: ${{ needs.select-runner.outputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 60
+    environment: release
+    permissions:
+      contents: write
+    env:
+      BUILD_VER: ''
     steps:
-    - uses: actions/checkout@v2
-    - name: Set up JDK 8
-      uses: actions/setup-java@v2
-      with:
-        java-version: '8'
-        distribution: 'adopt'
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
-    - name: Build and Publish
-      run: ./gradlew build artifactoryPublish
-      env:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install the Minecraft and Gradle JDKs
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and verify the release
+        run: ./gradlew --no-daemon --stacktrace clean fullBuild
+
+      - name: Validate the release tag, destinations and files
+        id: release
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: bash .github/scripts/release.sh
+
+      - name: Publish the release to Reposilite
+        shell: bash
+        env:
+          MAVEN_PUBLISH: 'true'
           MAVEN_URL: ${{ secrets.MAVEN_URL }}
+          MAVEN_REPO: ${{ secrets.MAVEN_REPO }}
           MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
           MAVEN_PASSWORD: ${{ secrets.MAVEN_TOKEN }}
+        run: |
+          if [[ -z "$MAVEN_REPO" ]]; then
+            echo 'No release Maven repository configured. Skipping Maven.'
+            exit 0
+          fi
+          ./gradlew --no-daemon --no-configuration-cache --stacktrace publish
+
+      - name: Attach the runtime, development and source JARs to GitHub
+        id: assets
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075 # v3.3.1
+        with:
+          github-token: ${{ secrets.RELEASE_GITHUB_TOKEN || github.token }}
+          github-tag: ${{ github.event.release.tag_name }}
+          github-generate-changelog: false
+          files: |
+            ${{ steps.release.outputs.prefix }}.jar
+            ${{ steps.release.outputs.prefix }}-dev.jar
+            ${{ steps.release.outputs.prefix }}-sources.jar
+          version: ${{ github.event.release.tag_name }}
+
+      - name: Publish to Modrinth
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' && steps.release.outputs.modrinth_id != '' }}
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075 # v3.3.1
+        with:
+          modrinth-id: ${{ steps.release.outputs.modrinth_id }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          modrinth-dependencies: ${{ steps.release.outputs.modrinth_dependencies }}
+          files: ${{ steps.release.outputs.prefix }}.jar
+          name: Recurrent Complex TF-E ${{ github.event.release.tag_name }}
+          version: ${{ github.event.release.tag_name }}
+          version-type: ${{ steps.release.outputs.channel }}
+          loaders: forge
+          game-versions: ${{ steps.release.outputs.minecraft_version }}
+          game-version-filter: none
+          java: '8'
+          environment: client | server
+          changelog: ${{ github.event.release.body }}
+          retry-attempts: 2
+
+      - name: Publish to CurseForge
+        if: ${{ !cancelled() && steps.assets.outcome == 'success' && steps.release.outputs.curseforge_id != '' }}
+        uses: Kira-NT/mc-publish@52307b03863581dec6b652b83e597aec02ebb075 # v3.3.1
+        with:
+          curseforge-id: ${{ steps.release.outputs.curseforge_id }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          curseforge-dependencies: ${{ steps.release.outputs.curseforge_dependencies }}
+          files: ${{ steps.release.outputs.prefix }}.jar
+          name: Recurrent Complex TF-E ${{ github.event.release.tag_name }}
+          version: ${{ github.event.release.tag_name }}
+          version-type: ${{ steps.release.outputs.channel }}
+          loaders: forge
+          game-versions: ${{ steps.release.outputs.minecraft_version }}
+          game-version-filter: none
+          java: '8'
+          environment: client | server
+          changelog: ${{ github.event.release.body }}
+          retry-attempts: 2

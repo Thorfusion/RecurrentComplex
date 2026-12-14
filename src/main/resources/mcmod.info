@@ -3,14 +3,14 @@
   "modid": "reccomplex",
   "name": "Recurrent Complex TF-E",
   "description": "Adds structures to worldgen, handles exporting and importing structures, and provides build tools.",
-  "version": "0.9.7.1.8",
-  "mcversion": "1.7.10",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
   "url": "",
   "updateUrl": "",
   "authorList": ["Ivorius"],
   "credits": "See structurecredits.txt for full default structure list credits.",
   "logoFile": "gfx/reccomplex/logo.png",
   "screenshots": [],
-  "dependencies": ["IvToolkit"]
+  "dependencies": ["ivtoolkit"]
 }
 ]

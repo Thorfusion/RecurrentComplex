@@ -1,34 +1,43 @@
-# Recurrent Complex Arcana Rpg Continuation Edition
+# Recurrent Complex TF-E
 
-This mod is a fork of https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-patched which is a fork of https://www.curseforge.com/minecraft/mc-mods/recurrent-complex
+Recurrent Complex generates structures as players explore. Pack authors can edit structures in game, export them and control where and how often they appear.
 
-Even if the mod is described has "Arcana Rpg Continuation Edition" you can use it without Arcana Rpg Continuation
+- **Required** — Install [IvToolkit TF-E](https://github.com/Thorfusion/IvToolkit/releases) alongside this mod. This branch builds against IvToolkit 1.2.1.
+- The fork includes extra frequency choices, configurable logging, improvements to large structure generation and a fix for selecting biomes in the editor.
+- It incorporates work from [quentin452's Arcana RPG Continuation Edition](https://github.com/quentin452/RecurrentComplex). Arcana RPG is optional.
 
-To see all listed changes : https://github.com/quentin452/RecurrentComplex/wiki
+Keep exported `.rcst` structures as binary files. Text conversion can corrupt their contents.
 
-# Links to descriptions of my projects.
+## Downloads
 
-[*Github*](https://github.com/quentin452/RecurrentComplex)
+[GitHub releases](https://github.com/Thorfusion/RecurrentComplex/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-patched) · [Modrinth](https://modrinth.com/mod/recurrent-complex-tf-e) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/ivorius/reccomplex/RecurrentComplex/maven-metadata.xml)
 
-[*Curseforge*](https://legacy.curseforge.com/minecraft/mc-mods/recurrent-complex-arcana-rpg-continuation-edition)
+Use Minecraft 1.7.10 with Forge and Java 8. Put the runtime JAR in `mods/` and remove older copies of the same mod.
 
-# Discord
+## Build from source
 
-Add me on discord : iamacatfr
+Use JDK 25 to launch the Gradle 9.3.1 wrapper. RetroFuturaGradle compiles the mod with a Java 8 toolchain. The first build needs internet access to resolve dependencies.
 
-Discord server : https://discord.gg/ZnmHKJzKkZ
+```sh
+./gradlew clean fullBuild
+```
 
-**New Features:**
+On Windows, run `.\gradlew.bat clean fullBuild`. The build checks the Forge JAR and its version metadata. Find the playable JAR in `build/libs/` without a `-dev` or `-sources` suffix.
 
-Add more Choice to categories(for structures frequency when editing/exporting the structure)
+## Releases
 
-Add a config to disable some logging
+1. Set a new `mod_version` in [gradle.properties](gradle.properties).
+2. In [release.properties](release.properties), set `curseforge_id` and `modrinth_id` for this fork. Leave an ID empty to skip that platform. Choose `stable`, `beta` or `alpha` for `release_type`. This setting controls both platforms independently of GitHub's prerelease checkbox.
+3. Publish a GitHub release with a tag that matches `mod_version` exactly. The workflow attaches runtime, development and source JARs to the release. Only the runtime JAR goes to the configured mod platforms, using the release notes as the changelog.
 
-**New Optimizations**
+Use `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` for enabled platforms. GitHub assets use the workflow token unless `RELEASE_GITHUB_TOKEN` is set. Release jobs use the `release` environment.
 
-Divide Tps lags By 2 during generation of large structures like the sunset structure from Arcana Rpg Continuation
-Improve overall ReachabilityStrategy.canReach() performances
+For Reposilite, set the `MAVEN_URL`, `MAVEN_USERNAME` and `MAVEN_TOKEN` secrets. Set `MAVEN_REPO` for releases and `MAVEN_DEVREPO` for development builds. An unset repository skips that upload. Local `./gradlew publish` writes to `build/maven-repository/` by default.
 
-**New Fixes**
+Branch pushes, scheduled runs and manual builds use the self-hosted runner when available and fall back to `ubuntu-latest`. Pull requests always build on GitHub without publishing. Actions keeps unpublished build artifacts for one day.
 
-Fix crash when choosing biomes during Structure Editing
+## Credits and license
+
+Based on [Recurrent Complex by Ivorius](https://github.com/Ivorforce/RecurrentComplex). The [repository license](LICENSE.md) includes the original MIT notice.
+
+Thorfusion's changes are covered by the [repository terms](LICENSE.md), including the [EUPL 1.2](licenses/EUPL-1.2.txt) with the Commons Clause. Artwork and other non-software assets use [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt).

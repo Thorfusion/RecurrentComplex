@@ -4,7 +4,10 @@
 !/README.md
 !/.github/
 !/libs/
-!build.properties
+!/gradle.properties
+!/settings.gradle
+!/release.properties
+!/licenses/
 /.gradle
 /.vscode
 /build

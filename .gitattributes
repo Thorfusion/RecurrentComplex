@@ -21,6 +21,7 @@
 *.[oO][gG][gG]          binary
 *.[rR][aA]              binary
 
+*.rcst                   binary
 *.7[zZ]                 binary
 *.[gG][zZ]              binary
 *.[tT][aA][rR]          binary
