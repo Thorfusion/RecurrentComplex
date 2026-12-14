@@ -1,22 +1,34 @@
-Recurrent Complex
-============
+# Recurrent Complex Arcana Rpg Continuation Edition
 
-Recurrent complex is using an older version of the jopt library wich causes it to crash with updated version of Thermos and alike.
+This mod is a fork of https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-patched which is a fork of https://www.curseforge.com/minecraft/mc-mods/recurrent-complex
 
+Even if the mod is described has "Arcana Rpg Continuation Edition" you can use it without Arcana Rpg Continuation
 
-Patch was made by [EverNife](https://github.com/EverNife)
+To see all listed changes : https://github.com/quentin452/RecurrentComplex/wiki
 
+# Links to descriptions of my projects.
 
-I just made the compiling working again after forge moved their maven. And extracted the 1.7.10 version of [ivtoolkit on github](https://github.com/Thorfusion/IvToolkit) from the timeline since it was never tagged in git, had to do this after it was removed from forges maven and its a dependency when compiling. Had to recompile ivtoolkit aswell.
-Structure mod for Minecraft.
+[*Github*](https://github.com/quentin452/RecurrentComplex)
 
-Visit the [Wiki](https://github.com/Ivorforce/RecurrentComplex/wiki) for information about the mod.
+[*Curseforge*](https://legacy.curseforge.com/minecraft/mc-mods/recurrent-complex-arcana-rpg-continuation-edition)
 
-Visit the [mod page](http://www.minecraftforum.net/topic/563257-172-ivorius-mods-drugs-statues-flags-boxes-of-doom-hamsters/) for the newest versions.
+# Discord
 
+Add me on discord : iamacatfr
 
-# License stuff
+Discord server : https://discord.gg/ZnmHKJzKkZ
 
-[LICENSE](https://raw.githubusercontent.com/Thorfusion/RecurrentComplex/1.7/LICENSE.md)
+**New Features:**
 
-[ORIGINAL MOD](https://github.com/Ivorforce/RecurrentComplex)
+Add more Choice to categories(for structures frequency when editing/exporting the structure)
+
+Add a config to disable some logging
+
+**New Optimizations**
+
+Divide Tps lags By 2 during generation of large structures like the sunset structure from Arcana Rpg Continuation
+Improve overall ReachabilityStrategy.canReach() performances
+
+**New Fixes**
+
+Fix crash when choosing biomes during Structure Editing

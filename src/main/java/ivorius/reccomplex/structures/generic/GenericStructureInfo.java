@@ -152,10 +152,9 @@ public class GenericStructureInfo implements StructureInfo<GenericStructureInfo.
                 IBlockState state = BlockStates.at(blockCollection, sourceCoord);
 
                 BlockCoord worldPos = context.transform.apply(sourceCoord, areaSize).add(origin);
-                if (context.includes(worldPos) && RecurrentComplex.specialRegistry.isSafe(state.getBlock()))
-                {
-                    TileEntity tileEntity = tileEntities.get(sourceCoord);
+                if (context.includes(worldPos) && RecurrentComplex.specialRegistry.isSafe(state.getBlock())) {
 
+                    TileEntity tileEntity = tileEntities.get(sourceCoord);
                     if (pass == getPass(state) && (context.generateAsSource || !skips(transformers, state)))
                     {
                         if (context.generateAsSource || !(tileEntity instanceof GeneratingTileEntity) || ((GeneratingTileEntity) tileEntity).shouldPlaceInWorld(context, instanceData.tileEntities.get(sourceCoord)))
@@ -181,6 +180,7 @@ public class GenericStructureInfo implements StructureInfo<GenericStructureInfo.
                                 context.transform.rotateBlock(world, worldPos, state.getBlock());
                             }
                         }
+
                         else
                             context.setBlock(worldPos, BlockStates.defaultState(Blocks.air)); // Replace with air
                     }
@@ -256,7 +256,12 @@ public class GenericStructureInfo implements StructureInfo<GenericStructureInfo.
 
     private boolean skips(List<Pair<Transformer, NBTStorable>> transformers, final IBlockState state)
     {
-        return transformers.stream().anyMatch(input -> input.getLeft().skipGeneration(input.getRight(), state));
+        for (Pair<Transformer, NBTStorable> pair : transformers) {
+            if (pair.getLeft().skipGeneration(pair.getRight(), state)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public IvWorldData constructWorldData(World world)
