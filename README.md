@@ -1,30 +1,44 @@
 # Recurrent Complex TF-E
 
-Recurrent Complex generates structures as players explore. Pack authors can edit structures in game, export them and control where and how often they appear.
-
-- **Required** — Install [IvToolkit TF-E](https://github.com/Thorfusion/IvToolkit/releases) alongside this mod. This branch builds against IvToolkit 1.2.1.
-- The fork includes extra frequency choices, configurable logging, improvements to large structure generation and a fix for selecting biomes in the editor.
-- It incorporates work from [quentin452's Arcana RPG Continuation Edition](https://github.com/quentin452/RecurrentComplex). Arcana RPG is optional.
-
-Keep exported `.rcst` structures as binary files. Text conversion can corrupt their contents.
-
-## Maze generation in TF-E 0.9.7.5
-
-TF-E now uses [Ivorforce's maze connector](https://github.com/Ivorforce/RecurrentComplex/commit/ff7b1f319cba201b3beb28c846d15e3426734687). When a piece does not fit, the generator can undo the last placement without copying the entire maze. It calculates room and exit positions only when needed. Maze weights and structure frequencies are unchanged.
-
-Keep IvToolkit 1.2.1 installed. The maze components moved from `ivorius.ivtoolkit.maze.components` to `ivorius.reccomplex.structures.generic.maze.components`. Add-ons that use these types with Recurrent Complex should update their imports and recompile.
-
-## Server updates
-
-TF-E 0.9.7.4 includes the [August 2026 security fixes from Ivorius](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex/files/8563477). Earlier TF-E builds use a separate version sequence. Upgrade both sides together. Server editing requires operator privileges, saves and exports stay inside their intended directories, and compressed NBT reads have a size limit.
-
-This version also checks maze connections again after backtracking. The `disablingsomeloggings` option in `reccomplex.cfg` hides registration messages while keeping structures, loot and poem themes available.
-
-## Downloads
+Recurrent Complex adds structures, dungeons and mazes to Minecraft 1.7.10. Pack authors can edit structures in game, export them and choose where and how often they appear. Thorfusion maintains this Forge fork for Terralization.
 
 [GitHub releases](https://github.com/Thorfusion/RecurrentComplex/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-patched) · [Modrinth](https://modrinth.com/mod/recurrent-complex-tf-e) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/ivorius/reccomplex/RecurrentComplex/maven-metadata.xml)
 
-Use Minecraft 1.7.10 with Forge and Java 8. Put the runtime JAR in `mods/` and remove older copies of the same mod.
+## Installation
+
+1. Start with Minecraft 1.7.10 and Forge. The mod targets Java 8.
+2. Install [IvToolkit TF-E 1.2.1](https://github.com/Thorfusion/IvToolkit/releases).
+3. Put the Recurrent Complex TF-E runtime JAR in `mods/`. Remove any older copies and update the client and server together.
+
+## Changes in 0.9.7.6
+
+### Editing weights
+
+The **Weight** label and tooltip now appear in the editor. Changes to natural structure weights, biome and dimension modifiers, replacement blocks, maze pieces and spawn commands now reach the saved structure.
+
+The button shows the current mode. Click **D** (default) to enable the slider, then adjust the weight. Click **C** (custom) to restore the default. Save and reopen the structure to check the value. If an earlier version lost an edit, enter it again. Existing saved weights and bundled templates stay unchanged.
+
+A weight controls the relative chance of choosing an eligible entry. For example, `StoneMazeSmall` has a base weight of 1 and `StoneMaze` has a base weight of about 0.5. When both are eligible with equal biome and dimension modifiers, the small maze is about twice as likely to be selected. The Adventure category has its own separate spawn chance.
+
+### Maze placement
+
+The generator now accepts a piece that fits even when it is the last or only candidate. If the last open exit leads to a dead end, the generator finishes backtracking and tries any remaining choices within the configured limit.
+
+Existing chunks stay as they are. Newly generated mazes can differ for the same seed where either fix applies. The update keeps the same generation frequencies and `mazePlacementReversesPerRoom` setting.
+
+## Earlier TF-E changes
+
+- **0.9.7.5** adopted [Ivorforce's maze connector](https://github.com/Ivorforce/RecurrentComplex/commit/ff7b1f319cba201b3beb28c846d15e3426734687). It tracks what each placement changed so it can undo that step without copying the whole maze. It calculates room and exit positions on demand.
+- **0.9.7.4** backported [Ivorius's August 2026 server fixes](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex/files/8563477). Server editing requires operator privileges, saves and exports stay inside their intended directories, and compressed NBT reads have a size limit. Earlier TF-E versions follow a separate numbering sequence.
+- **0.9.7.4** also corrected maze connection checks after backtracking. The `disablingsomeloggings` option in `reccomplex.cfg` hides registration messages while keeping structures, loot and poem themes available.
+- **0.9.7.3** fixed excessive air clearing above underground structures. Fire shrines can still generate beneath oceans without cutting shafts to the surface. Existing holes remain.
+
+## Notes for pack and add-on authors
+
+- Treat exported `.rcst` structures as binary files. Text conversion can corrupt their contents.
+- Since 0.9.7.5, maze components live in `ivorius.reccomplex.structures.generic.maze.components`. Add-ons that pass these types to Recurrent Complex should update their imports from `ivorius.ivtoolkit.maze.components` and recompile. IvToolkit remains a required dependency.
+- This fork includes extra frequency presets, configurable logging and a biome selection fix from [quentin452's Arcana RPG Continuation Edition](https://github.com/quentin452/RecurrentComplex). Arcana RPG is optional.
+- [Miradae's Recurrent Complex Unofficial](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-unofficial/files/3108489) documented the weight editor problems. TF-E fixes them in its own shared editor control.
 
 ## Build from source
 
