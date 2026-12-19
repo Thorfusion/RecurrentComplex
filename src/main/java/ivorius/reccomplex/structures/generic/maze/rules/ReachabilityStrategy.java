@@ -12,7 +12,6 @@ import com.google.common.collect.Sets;
 import gnu.trove.map.TObjectIntMap;
 import gnu.trove.map.hash.TObjectIntHashMap;
 import ivorius.ivtoolkit.maze.components.*;
-import ivorius.ivtoolkit.tools.GuavaCollectors;
 import ivorius.ivtoolkit.tools.Visitor;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -37,12 +36,6 @@ public class ReachabilityStrategy<M extends MazeComponent<C>, C> implements Maze
     private final Predicate<C> traverser;
 
     private boolean preventConnection;
-    
-    // Caching for performance optimization
-    private final Map<String, Boolean> canReachCache = new HashMap<>();
-    private final Map<String, Set<MazePassage>> traverseCache = new HashMap<>();
-    private int cacheHits = 0;
-    private int cacheMisses = 0;
 
     public ReachabilityStrategy(Predicate<MazeRoom> confiner, Predicate<C> traverser, boolean preventConnection)
     {
@@ -210,33 +203,6 @@ public class ReachabilityStrategy<M extends MazeComponent<C>, C> implements Maze
 
         return false;
     }
-    
-    // Optimized version with caching and simplified logic
-    private <C> boolean canReachOptimized(Set<MazeRoom> rooms, Set<Pair<MazeRoom, Set<MazeRoom>>> abilities, Collection<MazeComponent<C>> mazes, Set<MazeRoom> left, Set<MazeRoom> right, Collection<MazePassage> pTraversed, Predicate<MazeRoom> confiner, Predicate<C> traverser)
-    {
-        // Create cache key
-        String cacheKey = createCacheKey(left, right, rooms.size());
-        Boolean cached = canReachCache.get(cacheKey);
-        if (cached != null) {
-            cacheHits++;
-            return cached;
-        }
-        
-        cacheMisses++;
-        boolean result = canReach(rooms, abilities, mazes, left, right, pTraversed, confiner, traverser);
-        
-        // Cache the result if cache isn't too large
-        if (canReachCache.size() < 1000) {
-            canReachCache.put(cacheKey, result);
-        }
-        
-        return result;
-    }
-    
-    private String createCacheKey(Set<MazeRoom> left, Set<MazeRoom> right, int roomsSize) {
-        return left.size() + "," + right.size() + "," + roomsSize + "," + 
-               left.hashCode() + "," + right.hashCode();
-    }
 
     private static <C> Multimap<MazeRoom, MazePassage> compileEntryReachability(Collection<MazeComponent<C>> mazes, Predicate<MazePassage> passagePredicate, Predicate<C> traverser)
     {
@@ -323,11 +289,11 @@ public class ReachabilityStrategy<M extends MazeComponent<C>, C> implements Maze
             // Check each connection point, but break early if any fails
             for (ConnectionPoint point : connectionPoints) {
                 if (!stepsReached.containsKey(point)) {
-                    // Use cached results when possible
+                    // Backtracking can change which rooms are blocked without changing their count.
                     Set<MazeRoom> leftRooms = filterAndMap(point.traversed, isDirty);
                     Set<MazeRoom> rightRooms = filterAndMap(mainConnectionPoint.traversed, isDirty);
                     
-                    if (!canReachOptimized(roomsFromBoth, traversalAbilities, mazeList, leftRooms, rightRooms, point.traversed, confiner, traverser)) {
+                    if (!canReach(roomsFromBoth, traversalAbilities, mazeList, leftRooms, rightRooms, point.traversed, confiner, traverser)) {
                         canPlace = false;
                         break; // Early exit on first failure
                     }
