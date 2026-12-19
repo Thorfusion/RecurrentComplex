@@ -78,11 +78,15 @@ public class StructureRegistry
     {
         StructureRegistrationEvent.Pre event = new StructureRegistrationEvent.Pre(key, info, generates);
         RCEventBus.INSTANCE.post(event);
-        if (!RCConfig.disablingsomeloggings){
+
         if (event.getResult() != Event.Result.DENY && RCConfig.shouldStructureLoad(key, domain))
         {
-            String baseString = allStructures.put(key, info, custom) != null ? "Replaced structure '%s'" : "Registered structure '%s'";
-            RecurrentComplex.logger.info(String.format(baseString, key));
+            boolean replaced = allStructures.put(key, info, custom) != null;
+            if (!RCConfig.disablingsomeloggings)
+            {
+                String baseString = replaced ? "Replaced structure '%s'" : "Registered structure '%s'";
+                RecurrentComplex.logger.info(String.format(baseString, key));
+            }
 
             structureData.put(key, new StructureData(!event.shouldGenerate, domain), custom);
 
@@ -91,7 +95,6 @@ public class StructureRegistry
             RCEventBus.INSTANCE.post(new StructureRegistrationEvent.Post(key, info, generates));
 
             return true;
-        }
         }
 
         return false;

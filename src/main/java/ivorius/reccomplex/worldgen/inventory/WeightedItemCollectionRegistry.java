@@ -19,10 +19,9 @@ public class WeightedItemCollectionRegistry
 
     public static void register(WeightedItemCollection weightedItemCollection, String key)
     {
-        if (!RCConfig.disablingsomeloggings){
-        RecurrentComplex.logger.info(weightedItemCollectionMap.containsKey(key) ? "Replaced inventory generator '" + key + "'" : "Registered inventory generator '" + key + "'");
+        if (!RCConfig.disablingsomeloggings)
+            RecurrentComplex.logger.info(weightedItemCollectionMap.containsKey(key) ? "Replaced inventory generator '" + key + "'" : "Registered inventory generator '" + key + "'");
         weightedItemCollectionMap.put(key, weightedItemCollection);
-        }
     }
 
     public static WeightedItemCollection itemCollection(String key)

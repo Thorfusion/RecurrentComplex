@@ -46,18 +46,20 @@ public class GenericItemCollectionRegistry
 
     public boolean register(Component component, String key, String domain, boolean generates, boolean custom)
     {
-        if (!RCConfig.disablingsomeloggings){
         if (RCConfig.shouldInventoryGeneratorLoad(key, domain))
         {
-            String baseString = allComponents.put(key, component, custom) != null ? "Replaced inventory generation component '%s'" : "Registered generation component '%s'";
-            RecurrentComplex.logger.info(String.format(baseString, key));
+            boolean replaced = allComponents.put(key, component, custom) != null;
+            if (!RCConfig.disablingsomeloggings)
+            {
+                String baseString = replaced ? "Replaced inventory generation component '%s'" : "Registered generation component '%s'";
+                RecurrentComplex.logger.info(String.format(baseString, key));
+            }
 
             componentData.put(key, new ComponentData(!generates, domain), custom);
 
             clearCaches();
 
             return true;
-        }
         }
         return false;
     }
