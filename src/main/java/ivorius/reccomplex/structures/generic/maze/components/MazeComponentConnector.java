@@ -1,5 +1,6 @@
 /*
  * Copyright 2015 Lukas Tenbrink
+ * Modified by Thorfusion in 2026 to handle the final candidate and pending backtracking.
  *
  *    Licensed under the Apache License, Version 2.0 (the "License");
  *    you may not use this file except in compliance with the License.
@@ -98,7 +99,8 @@ public class MazeComponentConnector
 
         addAllExits(predicate, exitStack, maze.exits().entrySet());
 
-        while (exitStack.size() > 0)
+        // A failed final exit can still require undoing the previous placement.
+        while (reversing != null || !exitStack.isEmpty())
         {
             if (reversing == null)
             {
@@ -141,9 +143,15 @@ public class MazeComponentConnector
                 throw new RuntimeException("Maze component selection not static.");
 
             ShiftedMazeComponent<M, C> placing = null;
-            while ((placing == null || !componentPredicate.test(placing)) && reversing.triedIndices < shuffled.size())
-                placing = shuffled.get(reversing.triedIndices++);
-            if (reversing.triedIndices >= shuffled.size()) placing = null;
+            while (reversing.triedIndices < shuffled.size())
+            {
+                ShiftedMazeComponent<M, C> candidate = shuffled.get(reversing.triedIndices++);
+                if (componentPredicate.test(candidate))
+                {
+                    placing = candidate;
+                    break;
+                }
+            }
 
             if (placing == null)
             {
