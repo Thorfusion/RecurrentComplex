@@ -7,7 +7,6 @@ package ivorius.reccomplex.structures.generic.transformers;
 
 import com.google.gson.*;
 import ivorius.ivtoolkit.blocks.BlockCoord;
-import ivorius.ivtoolkit.math.IvVecMathHelper;
 import ivorius.ivtoolkit.tools.MCRegistry;
 import ivorius.reccomplex.RecurrentComplex;
 import ivorius.reccomplex.blocks.RCBlocks;
@@ -27,14 +26,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTBase;
-import net.minecraft.util.ChunkCoordinates;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeGenBase;
 
 import java.lang.reflect.Type;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.Random;
 
 /**
@@ -81,24 +78,19 @@ public class TransformerNaturalAir extends TransformerSingleBlock<NBTNone>
 
         coord = coord.subtract(0, 4, 0);
 
-        int currentY = coord.y;
-        LinkedList<int[]> currentList = new LinkedList<>();
-        LinkedList<int[]> nextList = new LinkedList<>();
-        nextList.add(new int[]{coord.x, coord.z});
+        // Process one height at a time. Keep insertion order stable for the seeded RNG.
+        Set<BlockCoord> current = new LinkedHashSet<>();
+        Set<BlockCoord> next = new LinkedHashSet<>();
+        current.add(coord);
 
         int worldHeight = world.getHeight();
         double naturalExpansionDistanceSq = naturalExpansionDistance * naturalExpansionDistance;
-        while (!nextList.isEmpty() && currentY < worldHeight)
+        for (int currentY = coord.y; !current.isEmpty() && currentY < worldHeight; currentY++)
         {
-            LinkedList<int[]> cachedList = currentList;
-            currentList = nextList;
-            nextList = cachedList;
-
-            for (int i = 0; i < currentList.size(); i++)
+            for (BlockCoord pos : current)
             {
-                int[] currentPos = currentList.get(i);
-                int currentX = currentPos[0];
-                int currentZ = currentPos[1];
+                int currentX = pos.x;
+                int currentZ = pos.z;
                 Block curBlock = world.getBlock(currentX, currentY, currentZ);
 
                 boolean isFoliage = curBlock.isFoliage(world, currentX, currentY, currentZ) || curBlock.getMaterial() == Material.leaves || curBlock.getMaterial() == Material.plants || curBlock.getMaterial() == Material.wood;
@@ -111,30 +103,28 @@ public class TransformerNaturalAir extends TransformerSingleBlock<NBTNone>
 
                 if (replaceable || curBlock.getMaterial() == Material.air)
                 {
-                    double distToOrigSQ = IvVecMathHelper.distanceSQ(new double[]{coord.x, coord.y, coord.z}, new double[]{currentX, currentY, currentZ});
+                    double dx = currentX - coord.x;
+                    double dy = currentY - coord.y;
+                    double dz = currentZ - coord.z;
+                    double distToOrigSQ = dx * dx + dy * dy + dz * dz;
                     double add = (random.nextDouble() - random.nextDouble()) * naturalExpansionRandomization;
                     distToOrigSQ += add < 0 ? -(add * add) : (add * add);
 
                     if (distToOrigSQ < naturalExpansionDistanceSq)
                     {
-                        addIfNew(nextList, currentX, currentZ);
-                        addIfNew(nextList, currentX - 1, currentZ);
-                        addIfNew(nextList, currentX + 1, currentZ);
-                        addIfNew(nextList, currentX, currentZ - 1);
-                        addIfNew(nextList, currentX, currentZ + 1);
+                        next.add(pos.add(0, 1, 0));
+                        next.add(pos.add(-1, 1, 0));
+                        next.add(pos.add(1, 1, 0));
+                        next.add(pos.add(0, 1, -1));
+                        next.add(pos.add(0, 1, 1));
                     }
                 }
-
-                currentY++;
             }
-        }
-    }
 
-    private void addIfNew(List<int[]> list, int... object)
-    {
-        if (!list.contains(object))
-        {
-            list.add(object);
+            current.clear();
+            Set<BlockCoord> previous = current;
+            current = next;
+            next = previous;
         }
     }
 
