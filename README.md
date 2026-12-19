@@ -8,6 +8,12 @@ Recurrent Complex generates structures as players explore. Pack authors can edit
 
 Keep exported `.rcst` structures as binary files. Text conversion can corrupt their contents.
 
+## Maze generation in TF-E 0.9.7.5
+
+TF-E now uses [Ivorforce's maze connector](https://github.com/Ivorforce/RecurrentComplex/commit/ff7b1f319cba201b3beb28c846d15e3426734687). When a piece does not fit, the generator can undo the last placement without copying the entire maze. It calculates room and exit positions only when needed. Maze weights and structure frequencies are unchanged.
+
+Keep IvToolkit 1.2.1 installed. The maze components moved from `ivorius.ivtoolkit.maze.components` to `ivorius.reccomplex.structures.generic.maze.components`. Add-ons that use these types with Recurrent Complex should update their imports and recompile.
+
 ## Server updates
 
 TF-E 0.9.7.4 includes the [August 2026 security fixes from Ivorius](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex/files/8563477). Earlier TF-E builds use a separate version sequence. Upgrade both sides together. Server editing requires operator privileges, saves and exports stay inside their intended directories, and compressed NBT reads have a size limit.
@@ -45,5 +51,7 @@ Branch pushes, scheduled runs and manual builds use the self-hosted runner when 
 ## Credits and license
 
 Based on [Recurrent Complex by Ivorius](https://github.com/Ivorforce/RecurrentComplex). The [repository license](LICENSE.md) includes the original MIT notice.
+
+The maze components from IvToolkit carry Lukas Tenbrink's [Apache License 2.0](licenses/Apache-2.0.txt) notice.
 
 Thorfusion's changes are covered by the [repository terms](LICENSE.md), including the [EUPL 1.2](licenses/EUPL-1.2.txt) with the Commons Clause. Artwork and other non-software assets use [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt).
