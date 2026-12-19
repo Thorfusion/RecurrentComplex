@@ -8,6 +8,12 @@ Recurrent Complex generates structures as players explore. Pack authors can edit
 
 Keep exported `.rcst` structures as binary files. Text conversion can corrupt their contents.
 
+## Server updates
+
+TF-E 0.9.7.4 includes the [August 2026 security fixes from Ivorius](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex/files/8563477). Earlier TF-E builds use a separate version sequence. Upgrade both sides together. Server editing requires operator privileges, saves and exports stay inside their intended directories, and compressed NBT reads have a size limit.
+
+This version also checks maze connections again after backtracking. The `disablingsomeloggings` option in `reccomplex.cfg` hides registration messages while keeping structures, loot and poem themes available.
+
 ## Downloads
 
 [GitHub releases](https://github.com/Thorfusion/RecurrentComplex/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/recurrent-complex-patched) · [Modrinth](https://modrinth.com/mod/recurrent-complex-tf-e) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/ivorius/reccomplex/RecurrentComplex/maven-metadata.xml)
